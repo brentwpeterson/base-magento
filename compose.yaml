@@ -14,8 +14,8 @@ services:
   app:
     image: markoshust/magento-nginx:1.24-0
     ports:
-      - "80:8000"
-      - "443:8443"
+      - "8000:8000"
+      - "8443:8443"
     volumes: &appvolumes
       - ~/.composer:/var/www/.composer:cached
       - ~/.ssh/id_rsa:/var/www/.ssh/id_rsa:cached
@@ -23,9 +23,9 @@ services:
       - appdata:/var/www/html
       - sockdata:/sock
       - ssldata:/etc/nginx/certs
-    #extra_hosts: &appextrahosts
+    extra_hosts: &appextrahosts
       ## Selenium support, replace "magento.test" with URL of your site
-      #- "magento.test:172.17.0.1"
+      - "evrig.test:172.17.0.1"
       ## Linux, uncomment for Xdebug capabilities:
       #- "host.docker.internal:host-gateway"
 
@@ -33,7 +33,7 @@ services:
     image: markoshust/magento-php:8.3-fpm-4
     volumes: *appvolumes
     env_file: env/phpfpm.env
-    #extra_hosts: *appextrahosts
+    extra_hosts: *appextrahosts
 
   db:
     image: mariadb:10.6
@@ -43,7 +43,7 @@ services:
       --optimizer_switch="rowid_filter=off"
       --log_bin_trust_function_creators=1
     ports:
-      - "3306:3306"
+      - "3307:3306"
     env_file: env/db.env
     volumes:
       - dbdata:/var/lib/mysql
@@ -126,7 +126,7 @@ services:
   mailcatcher:
     image: sj26/mailcatcher:v0.10.0
     ports:
-      - "1080:1080"
+      - "1081:1080"
 
   ## Cloudflare tunnel support, uncomment to enable
   #tunnel:
