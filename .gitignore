@@ -1,1 +1,58 @@
+# Magento Source Files
 src/
+
+# Magento Runtime Files
+var/
+generated/
+pub/media/
+pub/static/
+pub/errors/
+
+# Magento Configuration
+app/etc/env.php
+app/etc/config.php
+
+# Authentication & Secrets
+auth.json
+.env
+
+# SSL Certificates & Keys
+ssl-certs/
+ssl-config/
+rootCA.pem
+*.pem
+*.key
+*.crt
+
+# Development Data
+data/
+
+# Docker Volumes
+.docker/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary Files
+tmp/
+temp/
+
+# Node modules (if any)
+node_modules/
+
+# Composer
+vendor/
+
+# Cache
+.cache/
