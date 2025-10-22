@@ -56,3 +56,6 @@ vendor/
 
 # Cache
 .cache/
+
+# Claude AI directory (workspace should handle Claude context, not subprojects)
+.claude/
