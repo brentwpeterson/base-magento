@@ -144,7 +144,17 @@ services:
 
 volumes:
   appdata:
+    external: true
+    name: cb-magento_appdata
   dbdata:
+    external: true
+    name: cb-magento_dbdata
   rabbitmqdata:
+    external: true
+    name: cb-magento_rabbitmqdata
   sockdata:
+    external: true
+    name: cb-magento_sockdata
   ssldata:
+    external: true
+    name: cb-magento_ssldata
