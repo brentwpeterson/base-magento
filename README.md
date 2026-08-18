@@ -6,7 +6,12 @@ This repository contains the Magento 2.4.7-p3 installation with Docker setup for
 
 ### Prerequisites
 - Docker and Docker Compose
-- Hyva theme license (from https://hyva.io)
+- Hyva needs **no licence**. It is open source (OSL-3.0) and its packages are
+  public at https://github.com/hyva-themes. They are NOT on Packagist, so each
+  one needs its own `repositories` entry in `src/composer.json`
+  (`{"type":"vcs","url":"https://github.com/hyva-themes/<pkg>.git","no-api":true}`).
+  `no-api` forces a git clone instead of the GitHub API, which avoids the
+  unauthenticated rate limit and keeps a token out of your `~/.composer/auth.json`.
 
 ### Current Status
 ✅ Magento 2.4.7-p3 running on Docker
@@ -173,3 +178,43 @@ src/app/code/CB/[ModuleName]/
 ## 🤝 Support
 
 For CB ecosystem support, refer to the main CB-Workspace documentation or contact the development team.
+
+## Running Mage-OS 3.2.0 on PHP 8.4
+
+The stack was moved to Mage-OS 3.2.0 / PHP 8.4 to match the Evrig environment.
+Three things bite in that combination, none of them obvious from the error:
+
+1. **nginx must be 1.28, not 1.24.** The PHP 8.4 image creates
+   `/sock/phpfpm.sock`; nginx 1.24 still connects to `/sock/docker.sock`.
+   Bumping only the PHP image gives every request a 502 with
+   `connect() to unix:/sock/docker.sock failed` while every container reports
+   healthy.
+
+2. **`src/nginx.conf` needs `fastcgi_pass $fastcgi_backend;`** — with the
+   dollar sign. In nginx 1.26+ `fastcgi_backend` is a *variable* set by an
+   xdebug-switching `map`, not an upstream name, so the stock Magento
+   `nginx.conf` fails to start with
+   `no port in upstream "fastcgi_backend"`. `src/` is gitignored, so this
+   patch does not travel with the repo: reapply it after every
+   `bin/download` / `bin/setup`.
+
+3. **Hyva 1.4.5 does not work on Mage-OS 3.2.0.** Mage-OS 3.2.0 ships
+   symfony/console v7.4.16, where `Command::execute()` is declared `: int`.
+   Hyva 1.4.5 declares `: ?int`, so once `Hyva_Theme` is enabled EVERY
+   `bin/magento` command dies with
+   `Declaration of Hyva\Theme\Console\Command\HyvaConfigGenerate::execute()
+   must be compatible with ...`. Hyva 1.5.2 fixed the signature upstream. Use
+   1.5.2 or newer here.
+
+Install with `bin/download mageos 3.2.0`, then `bin/setup evrig.test`.
+`bin/setup-install` hardcodes a port-less base URL, so afterwards set both
+base URLs to include the port, or every asset 404s while the homepage still
+returns 200:
+
+    bin/n98-magerun2 config:store:set web/unsecure/base_url https://evrig.test:8443/
+    bin/n98-magerun2 config:store:set web/secure/base_url   https://evrig.test:8443/
+
+The storefront theme is set the same way (`bin/magento config:set` does not
+work for it, the path is not in system.xml and design config is grid-managed):
+
+    bin/n98-magerun2 config:store:set design/theme/theme_id <hyva theme id>
