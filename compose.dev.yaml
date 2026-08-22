@@ -5,6 +5,8 @@ services:
       - ./src/app/code:/var/www/html/app/code:cached
       ## RequestDesk Blog extension - live development mount
       - ../requestdesk-blog:/var/www/html/app/code/RequestDesk/Blog:cached
+      ## RequestDesk AEO extension - live development mount
+      - ../requestdesk-aeo:/var/www/html/app/code/RequestDesk/Aeo:cached
       - ./src/app/design:/var/www/html/app/design:cached
       - ./src/app/etc:/var/www/html/app/etc:cached
       - ./src/composer.json:/var/www/html/composer.json:cached
